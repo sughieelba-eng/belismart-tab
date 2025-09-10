@@ -1,0 +1,253 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; color: #333; line-height: 1.6; }
+
+/* Header */
+header {
+  background: #28a745;
+  color: white;
+  padding: 16px 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+header h1 { font-size: 1.5em; font-weight: 600; }
+header p { font-size: 0.9em; opacity: 0.9; margin-top: 4px; }
+
+/* Container */
+.container { max-width: 900px; margin: 20px auto 70px; padding: 16px; }
+
+/* Halaman */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Dashboard Visual */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.dashboard-card {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.dashboard-card:hover { transform: translateY(-4px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+.dashboard-card i { font-size: 28px; color: #28a745; margin-bottom: 8px; }
+.dashboard-card span { font-size: 14px; font-weight: 500; color: #555; }
+
+/* Tombol Utama */
+.btn {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.btn-primary { background: #007bff; color: white; }
+.btn-success { background: #28a745; color: white; }
+.btn-warning { background: #ffc107; color: #333; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-export { background: #6f42c1; color: white; }
+.btn-chat { background: #25D366; color: white; }
+
+/* Card */
+.card {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 16px;
+}
+.card h3 { margin: 0 0 12px; font-size: 18px; color: #222; }
+
+/* Form Produk */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 500; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+
+/* Harga & Satuan */
+.price-unit-group { display: flex; gap: 10px; }
+.price-unit-group .form-group { flex: 3; }
+.price-unit-group .form-group:last-child { flex: 1; }
+
+/* Gambar */
+.image-preview {
+  width: 120px;
+  height: 120px;
+  border: 2px dashed #ddd;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+  overflow: hidden;
+  background: #f9f9f9;
+}
+.image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.btn-upload { background: #e9ecef; color: #333; border: 1px solid #ccc; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+
+/* Daftar Produk */
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (min-width: 768px) {
+  .product-list { grid-template-columns: repeat(4, 1fr); }
+}
+.product-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform 0.2s;
+}
+.product-card:hover { transform: translateY(-4px); }
+.product-img { width: 100%; height: 100px; object-fit: cover; }
+.product-info { padding: 12px; }
+.product-info h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.product-price { color: #28a745; font-weight: bold; font-size: 14px; }
+.product-stock { font-size: 12px; color: #666; }
+.product-unit { font-size: 12px; color: #007bff; font-weight: 500; }
+.product-actions { display: flex; gap: 6px; margin-top: 8px; }
+.product-actions button {
+  flex: 1;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.btn-edit { background: #ffc107; color: #333; }
+.btn-delete { background: #dc3545; color: white; }
+
+/* Bottom Nav */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  background: white;
+  padding: 12px 0;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  border-top: 1px solid #eee;
+}
+.nav-item {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  cursor: pointer;
+}
+.nav-item i {
+  font-size: 20px;
+  display: block;
+  margin-bottom: 4px;
+}
+.nav-item.active {
+  color: #28a745;
+  font-weight: 600;
+}
+
+/* Notifikasi */
+.notification {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: #28a745;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  z-index: 1000;
+  transform: translateX(150%);
+  transition: transform 0.3s ease;
+  width: 300px;
+}
+.notification.show {
+  transform: translateX(0);
+}
+.notification h4 { margin: 0 0 5px; font-size: 16px; }
+.notification p { margin: 0; font-size: 14px; opacity: 0.9; }
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  align-items: center;
+  justify-content: center;
+}
+.modal-box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.modal-footer {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.modal-footer button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.modal-cancel { background: #e9ecef; color: #333; }
+.modal-confirm { background: #28a745; color: white; }
+
+/* Profile */
+.profile-card {
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.profile-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  background: #f0f0f0;
+}
+.profile-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+.profile-shop {
+  color: #007bff;
+  font-weight: 500;
+}
+.profile-contact {
+  font-size: 14px;
+  color: #666;
+}

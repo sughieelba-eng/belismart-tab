@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kurir - BeliSMART Tabalong</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007bff">
+  <style>
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-pickup { background: #d1ecf1; color: #0c5460; }
+    .status-delivered { background: #d4edda; color: #155724; }
+  </style>
+</head>
+<body>
+
+  <div id="mainApp" style="display:none;">
+    <header>
+      <h1>🚚 BeliSMART Tabalong - Kurir</h1>
+      <p>Lacak Pesanan & Antar ke Pembeli</p>
+    </header>
+
+    <!-- Notifikasi -->
+    <div id="notification" class="notification" style="display:none;">
+      <h4 id="notifTitle">✅ Pesanan Selesai!</h4>
+      <p id="notifText">Pesanan telah dikirim ke pembeli.</p>
+    </div>
+
+    <!-- Dashboard Visual -->
+    <div class="dashboard-grid">
+      <div class="dashboard-card" onclick="showPage('ordersPage')">
+        <i class="fas fa-truck"></i>
+        <span>Pesanan Masuk</span>
+      </div>
+      <div class="dashboard-card" onclick="startLocationTracking()">
+        <i class="fas fa-map-marked-alt"></i>
+        <span>Lacak Lokasi</span>
+      </div>
+      <div class="dashboard-card" onclick="showPage('reportsPage')">
+        <i class="fas fa-chart-line"></i>
+        <span>Laporan</span>
+      </div>
+      <div class="dashboard-card" onclick="showPage('accountPage')">
+        <i class="fas fa-user"></i>
+        <span>Akun Saya</span>
+      </div>
+    </div>
+
+    <!-- Halaman: Pesanan -->
+    <div id="ordersPage" class="page container" style="display:none;">
+      <h2>📦 Pesanan untuk Diantar</h2>
+      <div id="ordersList"></div>
+    </div>
+
+    <!-- Halaman: Laporan -->
+    <div id="reportsPage" class="page container" style="display:none;">
+      <h2>📊 Laporan Harian</h2>
+      <div class="card">
+        <p>Total Pesanan Hari Ini: <strong>8</strong></p>
+        <p>Jarak Tempuh: <strong>12.5 km</strong></p>
+        <p>Pendapatan: <strong>Rp 80.000</strong></p>
+      </div>
+    </div>
+
+    <!-- Halaman: Akun -->
+    <div id="accountPage" class="page container" style="display:none;">
+      <h2>👤 Profil Kurir</h2>
+      <div class="profile-card">
+        <img src="https://ui-avatars.com/api/?name=Anton+Kurir&background=007bff&color=fff" class="profile-img">
+        <div class="profile-name">Anton Kurir</div>
+        <div class="profile-contact">📞 0812-3456-7890</div>
+        <div class="profile-contact">📍 Jakarta Pusat</div>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirmModal" class="modal" style="display:none;">
+      <div class="modal-box">
+        <h4 id="modalTitle">Ambil Pesanan?</h4>
+        <p id="modalText">Yakin ingin mengambil pesanan PSR-1001?</p>
+        <div class="modal-footer">
+          <button class="modal-cancel" onclick="closeModal('confirmModal')">Batal</button>
+          <button class="modal-confirm" id="confirmBtn">Ya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="showPage('ordersPage')"><i class="fas fa-truck"></i><br>Pesanan</div>
+      <div class="nav-item" onclick="showPage('reportsPage')"><i class="fas fa-chart-line"></i><br>Laporan</div>
+      <div class="nav-item" onclick="showPage('accountPage')"><i class="fas fa-user"></i><br>Akun</div>
+    </div>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    window.onload = function() {
+      if (!checkAuth('kurir')) return;
+      document.getElementById('mainApp').style.display = 'block';
+      showPage('ordersPage');
+      renderOrders();
+      startLocationTracking();
+    };
+
+    let orders = [
+      { id: 'PSR-1001', items: '2x Tomat, 1x Wortel', buyer: 'Budi', phone: '081234567890', status: 'pending' },
+      { id: 'PSR-1002', items: '1x Daging Ayam', buyer: 'Siti', phone: '082134567890', status: 'pending' }
+    ];
+    let currentOrderIndex = null;
+    let currentAction = null;
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      document.getElementById(pageId).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelector(`.nav-item[onclick="showPage('${pageId}')"]`).classList.add('active');
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+      container.innerHTML = '';
+      orders.forEach((order, index) => {
+        const item = document.createElement('div');
+        item.className = 'order-item';
+        const statusClass = order.status === 'delivered' ? 'status-delivered' : order.status === 'pickup' ? 'status-pickup' : 'status-pending';
+        const statusLabel = order.status === 'delivered' ? 'Dikirim' : order.status === 'pickup' ? 'Diambil' : 'Belum Diambil';
+        item.innerHTML = `
+          <div class="order-header">
+            <span><strong>${order.id}</strong></span>
+            <span class="order-status ${statusClass}">${statusLabel}</span>
+          </div>
+          <div class="order-items">${order.items}</div>
+          <div class="order-info">Pembeli: ${order.buyer}</div>
+          <div class="order-actions">
+            ${order.status === 'pending' ? `<button class="btn-warning" onclick="confirmAction(${index}, 'pickup')">✅ Ambil</button>` : ''}
+            ${order.status === 'pickup' ? `<button class="btn-success" onclick="confirmAction(${index}, 'delivered')">🚚 Kirim</button>` : ''}
+            <button class="btn-whatsapp" onclick="chatBuyer('${order.phone}', '${order.buyer}')">💬 WA</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function confirmAction(index, action) {
+      currentOrderIndex = index;
+      currentAction = action;
+      document.getElementById('modalTitle').textContent = action === 'pickup' ? 'Ambil Pesanan?' : 'Kirim Pesanan?';
+      document.getElementById('modalText').textContent = `Yakin ingin ${action === 'pickup' ? 'mengambil' : 'mengirim'} pesanan ${orders[index].id}?`;
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function executeAction() {
+      const order = orders[currentOrderIndex];
+      order.status = currentAction;
+      renderOrders();
+      closeModal('confirmModal');
+      showNotification(
+        `✅ Pesanan ${order.id} telah ${currentAction === 'pickup' ? 'diambil' : 'dikirim'}!`,
+        `Pesanan untuk ${order.buyer} berhasil diperbarui.`
+      );
+    }
+
+    document.getElementById('confirmBtn').onclick = executeAction;
+
+    function showNotification(title, text) {
+      const notif = document.getElementById('notification');
+      document.getElementById('notifTitle').textContent = title;
+      document.getElementById('notifText').textContent = text || title;
+      notif.style.display = 'block';
+      setTimeout(() => { notif.style.display = 'none'; }, 5000);
+    }
+
+    function chatBuyer(phone, buyer) {
+      const message = `Halo ${buyer}, ini kurir BeliSMART. Pesanan Anda sedang dalam perjalanan.`;
+      const url = `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+
+    function startLocationTracking() {
+      const map = document.getElementById('map') || document.createElement('div');
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition((pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          map.innerHTML = `📍 Anda di: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          document.getElementById('statusText').textContent = "Sedang antar pesanan";
+        }, (err) => {
+          map.innerHTML = `📍 Lokasi tidak tersedia: ${err.message}`;
+        });
+      } else {
+        map.innerHTML = "📍 Geolocation tidak didukung.";
+      }
+    }
+  </script>
+</body>
+</html>

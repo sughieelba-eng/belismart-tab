@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pembeli - BeliSMART Tabalong</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#28a745">
+  <style>
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-img { width: 100%; height: 100px; object-fit: cover; }
+    .product-info { padding: 12px; }
+    .product-info h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+    .product-price { color: #28a745; font-weight: bold; }
+    .product-stock { font-size: 12px; color: #666; }
+    .btn-cart { background: #28a745; color: white; padding: 8px; border: none; border-radius: 6px; width: 100%; }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .tracking-preview { background: #f8f9fa; padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div id="mainApp" style="display:none;">
+    <header>
+      <h1>🛒 BeliSMART Tabalong</h1>
+      <p>Belanja Pasar Rakyat • Antar Gratis 5 KM</p>
+    </header>
+
+    <!-- Notifikasi -->
+    <div id="notification" class="notification" style="display:none;">
+      <h4 id="notifTitle">🚚 Kurir Dekat!</h4>
+      <p id="notifText">Kurir hanya berjarak 200 meter dari lokasi Anda.</p>
+    </div>
+
+    <!-- Dashboard Visual -->
+    <div class="dashboard-grid">
+      <div class="dashboard-card" onclick="showPage('productsPage')">
+        <i class="fas fa-box"></i>
+        <span>Belanja</span>
+      </div>
+      <div class="dashboard-card" onclick="showPage('cartPage')">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Keranjang</span>
+      </div>
+      <div class="dashboard-card" onclick="showPage('ordersPage')">
+        <i class="fas fa-truck"></i>
+        <span>Pesanan Saya</span>
+      </div>
+      <div class="dashboard-card" onclick="showPage('accountPage')">
+        <i class="fas fa-user"></i>
+        <span>Akun Saya</span>
+      </div>
+    </div>
+
+    <!-- Halaman: Produk -->
+    <div id="productsPage" class="page container active">
+      <h2>📦 Produk Pasar</h2>
+      <div class="product-list" id="productList"></div>
+    </div>
+
+    <!-- Halaman: Keranjang -->
+    <div id="cartPage" class="page container" style="display:none;">
+      <h2>🛒 Keranjang Belanja</h2>
+      <div id="cartItems"></div>
+      <div style="margin: 20px 0;">
+        <strong>Total: Rp <span id="cartTotal">0</span></strong>
+      </div>
+      <button class="btn btn-success" onclick="checkout()">Checkout</button>
+    </div>
+
+    <!-- Halaman: Pesanan -->
+    <div id="ordersPage" class="page container" style="display:none;">
+      <h2>📦 Pesanan Saya</h2>
+      <div class="order-item">
+        <div class="order-header">
+          <span><strong>#PSR-1001</strong></span>
+          <span class="order-status status-pending">Dikemas</span>
+        </div>
+        <div class="order-items">2x Tomat, 1x Wortel</div>
+        <div class="order-info">Total: Rp 48.000</div>
+        <div class="tracking-preview">
+          <strong>🚚 Kurir:</strong> Ahmad (0812-3456-7890)
+        </div>
+        <button class="btn btn-warning" onclick="openTracking()">Lacak Kurir</button>
+      </div>
+    </div>
+
+    <!-- Halaman: Akun -->
+    <div id="accountPage" class="page container" style="display:none;">
+      <h2>👤 Akun Saya</h2>
+      <div class="profile-card">
+        <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=28a745&color=fff" class="profile-img">
+        <div class="profile-name">Budi Santoso</div>
+        <div class="profile-contact">📞 0812-3456-7890</div>
+        <div class="profile-contact">📍 Jakarta Pusat</div>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="showPage('productsPage')"><i class="fas fa-box"></i><br>Produk</div>
+      <div class="nav-item" onclick="showPage('cartPage')"><i class="fas fa-shopping-cart"></i><br>Keranjang</div>
+      <div class="nav-item" onclick="showPage('ordersPage')"><i class="fas fa-truck"></i><br>Pesanan</div>
+      <div class="nav-item" onclick="showPage('accountPage')"><i class="fas fa-user"></i><br>Akun</div>
+    </div>
+
+    <!-- Modal Lacak Kurir -->
+    <div id="trackModal" class="modal" style="display:none;">
+      <div class="modal-box" style="max-width:500px;">
+        <h3>🚚 Lacak Kurir</h3>
+        <p><strong>Nama:</strong> Ahmad</p>
+        <p><strong>No. HP:</strong> 0812-3456-7890</p>
+        <div id="map" style="background:#f0f0f0; height:200px; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+          📍 Lokasi kurir akan muncul di sini
+        </div>
+        <div class="modal-footer">
+          <button class="modal-cancel" onclick="closeTracking()">Tutup</button>
+          <button class="btn-whatsapp" onclick="callCourier()">💬 WA</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    window.onload = function() {
+      if (!checkAuth('pembeli')) return;
+      document.getElementById('mainApp').style.display = 'block';
+      showPage('productsPage');
+      renderProducts();
+    };
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      document.getElementById(pageId).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelector(`.nav-item[onclick="showPage('${pageId}')"]`).classList.add('active');
+    }
+
+    let products = [
+      { name: "Tomat", price: 12000, stock: 50, image: "https://cdn-icons-png.flaticon.com/512/3075/3075912.png" },
+      { name: "Wortel", price: 18000, stock: 30, image: "https://cdn-icons-png.flaticon.com/512/3075/3075915.png" }
+    ];
+    let cart = [];
+
+    function renderProducts() {
+      const container = document.getElementById('productList');
+      container.innerHTML = '';
+      products.forEach((p, index) => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <img src="${p.image}" alt="${p.name}" class="product-img">
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <div class="product-price">Rp ${p.price.toLocaleString()}</div>
+            <div class="product-stock">Stok: ${p.stock}</div>
+            <button class="btn-cart" onclick="addToCart(${index})">Tambah ke Keranjang</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(index) {
+      const product = products[index];
+      const item = cart.find(item => item.name === product.name);
+      if (item) {
+        item.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const container = document.getElementById('cartItems');
+      container.innerHTML = cart.length ? cart.map(item => `
+        <div class="cart-item">
+          <span>${item.name} x${item.qty}</span>
+          <span>Rp ${(item.price * item.qty).toLocaleString()}</span>
+        </div>
+      `).join('') : '<p>Keranjang kosong.</p>';
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('cartTotal').textContent = total.toLocaleString();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Keranjang kosong!");
+        return;
+      }
+      alert("✅ Pesanan berhasil dibuat! Akan segera dikirim.");
+      cart = [];
+      updateCart();
+      showPage('ordersPage');
+    }
+
+    function openTracking() {
+      document.getElementById('trackModal').style.display = 'flex';
+      // Simulasi lokasi
+      document.getElementById('map').innerHTML = '📍 Kurir di: -6.200000, 106.816666';
+    }
+
+    function closeTracking() {
+      document.getElementById('trackModal').style.display = 'none';
+    }
+
+    function callCourier() {
+      window.open("https://wa.me/6281234567890", "_blank");
+    }
+
+    function showNotification(title, text) {
+      const notif = document.getElementById('notification');
+      document.getElementById('notifTitle').textContent = title;
+      document.getElementById('notifText').textContent = text;
+      notif.style.display = 'block';
+      setTimeout(() => { notif.style.display = 'none'; }, 5000);
+    }
+  </script>
+</body>
+</html>

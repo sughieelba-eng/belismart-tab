@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - BeliSMART Tabalong</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#dc3545">
+  <style>
+    .status-active { background: #d4edda; color: #155724; }
+    .status-inactive { background: #f8d7da; color: #721c24; }
+    .tab-btn { padding: 10px 16px; background: #e9ecef; border: none; cursor: pointer; }
+    .tab-btn.active { background: #dc3545; color: white; }
+  </style>
+</head>
+<body>
+
+  <div id="mainApp" style="display:none;">
+    <header>
+      <h1>🛠️ BeliSMART Tabalong - Admin</h1>
+      <p>Manajemen Sistem & Laporan</p>
+    </header>
+
+    <!-- Dashboard Visual -->
+    <div class="dashboard-grid">
+      <div class="dashboard-card" onclick="showTab('dashboard')">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Dashboard</span>
+      </div>
+      <div class="dashboard-card" onclick="showTab('management')">
+        <i class="fas fa-users-cog"></i>
+        <span>Manajemen</span>
+      </div>
+      <div class="dashboard-card" onclick="showTab('reports')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Laporan</span>
+      </div>
+      <div class="dashboard-card" onclick="showTab('support')">
+        <i class="fas fa-headset"></i>
+        <span>Dukungan</span>
+      </div>
+    </div>
+
+    <!-- Tab: Dashboard -->
+    <div id="dashboardTab" class="page container">
+      <h2>📊 Dashboard Admin</h2>
+      <div class="card">
+        <p>Total Pedagang: <strong>48</strong></p>
+        <p>Total Pembeli: <strong>1.240</strong></p>
+        <p>Pesanan Hari Ini: <strong>156</strong></p>
+        <p>Pendapatan: <strong>Rp 28.500.000</strong></p>
+      </div>
+    </div>
+
+    <!-- Tab: Manajemen -->
+    <div id="managementTab" class="page container" style="display:none;">
+      <h2>👥 Manajemen Pengguna</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Peran</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pak Dedi</td>
+            <td>Pedagang</td>
+            <td><span class="status-active">Aktif</span></td>
+            <td><button class="btn btn-danger btn-sm">Nonaktifkan</button></td>
+          </tr>
+          <tr>
+            <td>Budi Santoso</td>
+            <td>Pembeli</td>
+            <td><span class="status-active">Aktif</span></td>
+            <td><button class="btn btn-danger btn-sm">Blokir</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Laporan -->
+    <div id="reportsTab" class="page container" style="display:none;">
+      <h2>📈 Laporan Sistem</h2>
+      <div class="card">
+        <p>Pendapatan Harian: <strong>Rp 28.500.000</strong></p>
+        <p>Jumlah Transaksi: <strong>156</strong></p>
+        <p>Retribusi Pasar: <strong>Rp 4.200.000</strong></p>
+        <button class="btn btn-export" onclick="alert('Laporan PDF sedang di-generate...')">📄 Ekspor Laporan</button>
+      </div>
+    </div>
+
+    <!-- Tab: Dukungan -->
+    <div id="supportTab" class="page container" style="display:none;">
+      <h2>🛠️ Dukungan & Pengaduan</h2>
+      <div class="card">
+        <h3>💬 Chat dengan Pengguna</h3>
+        <div id="adminChatBody" class="chat-body" style="height:200px; overflow-y:auto; background:#f9f9f9; padding:10px; border-radius:8px;"></div>
+        <div class="chat-footer">
+          <input type="text" id="adminChatInput" placeholder="Balas pesan..." onkeydown="if(event.key==='Enter')replyToUser()">
+          <button onclick="replyToUser()">Kirim</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3>📢 Kirim Pengumuman</h3>
+        <div id="announce">
+          <div class="form-group">
+            <label><input type="checkbox" value="semua"> Semua Pengguna</label>
+            <label><input type="checkbox" value="pedagang"> Pedagang</label>
+            <label><input type="checkbox" value="pembeli"> Pembeli</label>
+          </div>
+          <div class="form-group">
+            <textarea id="announceMessage" placeholder="Tulis pengumuman..." style="height:80px;"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="sendAnnouncement()">Kirim Pengumuman</button>
+        </div>
+        <table class="table" style="margin-top:10px;">
+          <thead>
+            <tr>
+              <th>Pesan</th>
+              <th>Tujuan</th>
+              <th>Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="announceList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="showTab('dashboard')"><i class="fas fa-tachometer-alt"></i><br>Dashboard</div>
+      <div class="nav-item" onclick="showTab('management')"><i class="fas fa-users-cog"></i><br>Manajemen</div>
+      <div class="nav-item" onclick="showTab('reports')"><i class="fas fa-chart-pie"></i><br>Laporan</div>
+      <div class="nav-item" onclick="showTab('support')"><i class="fas fa-headset"></i><br>Dukungan</div>
+    </div>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    window.onload = function() {
+      if (!checkAuth('admin')) return;
+      document.getElementById('mainApp').style.display = 'block';
+      showTab('dashboard');
+      loadAnnouncements();
+    };
+
+    function showTab(tabId) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      document.getElementById(tabId + 'Tab').style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelector(`.nav-item[onclick="showTab('${tabId}')"]`).classList.add('active');
+    }
+
+    function replyToUser() {
+      const input = document.getElementById('adminChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const body = document.getElementById('adminChatBody');
+      const el = document.createElement('div');
+      el.className = 'message admin-msg-you';
+      el.textContent = text;
+      body.appendChild(el);
+      input.value = '';
+      body.scrollTop = body.scrollHeight;
+      setTimeout(() => {
+        const reply = "Terima kasih, masalah Anda sedang kami proses.";
+        const replyEl = document.createElement('div');
+        replyEl.className = 'message admin-msg-other';
+        replyEl.textContent = reply;
+        body.appendChild(replyEl);
+        body.scrollTop = body.scrollHeight;
+      }, 1000);
+    }
+
+    function sendAnnouncement() {
+      const message = document.getElementById('announceMessage').value.trim();
+      const targets = Array.from(document.querySelectorAll('#announce input[type="checkbox"]:checked')).map(cb => cb.value).join(', ');
+      if (!message || !targets) {
+        alert("Isi pesan dan pilih tujuan!");
+        return;
+      }
+      const now = new Date();
+      const time = now.toLocaleDateString('id-ID') + ', ' + now.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+      const list = document.getElementById('announceList');
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${message}</td><td>${targets}</td><td>${time}</td>`;
+      list.appendChild(row);
+      alert(`✅ Pengumuman berhasil dikirim ke: ${targets}\nPesan: "${message}"`);
+      document.getElementById('announceMessage').value = '';
+    }
+
+    function loadAnnouncements() {
+      const announcements = JSON.parse(localStorage.getItem('announcements') || '[]');
+      const list = document.getElementById('announceList');
+      list.innerHTML = '';
+      announcements.forEach(a => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${a.message}</td><td>${a.targets}</td><td>${a.time}</td>`;
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
